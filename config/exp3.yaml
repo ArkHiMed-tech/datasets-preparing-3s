@@ -1,0 +1,23 @@
+# Параметры эксперимента: данные, разбиение и модель.
+data:
+  path: data/processed/diabetes.csv
+  target: Outcome
+  test_size: 0.25
+  random_seed: 42
+
+model:
+  name: lightgbm
+  learning_rate: 0.10
+  n_estimators: 200
+  max_depth: 2
+  num_leaves: 7
+  min_child_samples: 30
+
+logging:
+  level: INFO
+  file: results/logs/train.log
+
+mlflow:
+  experiment: diabetes-risk
+  tracking_uri: sqlite:///mlruns/mlflow.db
+  artifact_location: mlruns/artifacts

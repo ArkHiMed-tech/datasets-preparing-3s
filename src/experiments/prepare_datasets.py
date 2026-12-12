@@ -26,7 +26,7 @@ def normalize_path_for_windows(path: str | Path) -> Path:
     return Path(raw_path)
 
 
-from model_pipeline import create_pipeline
+from model_pipeline import create_pipeline  # noqa: E402  (импорт после sys.path)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_DATA_PATH = PROJECT_ROOT / "data" / "raw"

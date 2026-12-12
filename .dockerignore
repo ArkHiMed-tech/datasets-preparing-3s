@@ -1,0 +1,13 @@
+data/
+mlruns/
+figures/
+dvc-storage/
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+results/logs/
+models/*
+!models/diabetes_exp2_v2.joblib
+src/notebooks/

@@ -244,3 +244,10 @@ __pycache__/
 # Generated experiment artifacts
 results/experiments/**/*.tfevents
 results/experiments/**/*.tmp
+
+# DVC
+/dvc-storage
+mlruns/
+results/logs/
+.pytest_cache/
+.ruff_cache/

@@ -1,10 +1,10 @@
-from pathlib import Path
 import warnings
+from pathlib import Path
 
+import lightgbm as lgb
 import numpy as np
 import pandas as pd
 import shap
-import lightgbm as lgb
 import streamlit as st
 from sklearn.impute import KNNImputer
 from sklearn.model_selection import train_test_split
@@ -214,9 +214,9 @@ if submitted:
 
     with col_res1:
         if pred_class == 1:
-            st.error(f"**Высокий риск диабета**")
+            st.error("**Высокий риск диабета**")
         else:
-            st.success(f"**Низкий риск диабета**")
+            st.success("**Низкий риск диабета**")
 
         st.metric(label="Вероятность диабета", value=f"{pred_proba[1]*100:.1f}%") # type: ignore
 

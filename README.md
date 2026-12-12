@@ -150,3 +150,72 @@ bash scripts/run_project.sh \
 7. https://www.kaggle.com/datasets/fathyfathysahlool/diabetes
 8. https://www.kaggle.com/datasets/figolm10/diabetes
 
+
+## Воспроизводимость экспериментов
+
+Версии данных ведутся в DVC, параметры обучения вынесены в YAML, результаты
+пишутся в MLflow.
+
+### Данные
+
+```bash
+git clone <repo> && cd datasets-preparing-3s
+dvc pull                     # получить версию данных, зафиксированную в .dvc
+dvc checkout data-v2         # переключиться на другую версию (если есть тег)
+dvc diff HEAD~1              # сравнить данные текущего коммита с предыдущим
+```
+
+Файл `data/processed/diabetes.csv` исключён из Git, вместо него отслеживается
+`data/processed/diabetes.csv.dvc` с хешем содержимого.
+
+### Обучение
+
+```bash
+python -m src.train --config config/params.yaml --run-name exp1
+python -m src.train --config config/exp2.yaml   --run-name exp2
+python -m src.train --config config/exp3.yaml   --run-name exp3
+```
+
+Параметры (`learning_rate`, `n_estimators`, `max_depth`, `num_leaves`,
+`min_child_samples`, `test_size`, `random_seed`) читаются из YAML, а не из кода.
+Каждый запуск пишет параметры, метрики, копию конфига и модель в MLflow
+(`mlruns/`), а также `models/diabetes_<run>.joblib` и `results/metrics_<run>.json`.
+
+Просмотр экспериментов:
+
+```bash
+mlflow ui --backend-store-uri mlruns
+```
+
+### Логирование и качество кода
+
+```bash
+python -m src.train --config config/params.yaml   # пишет results/logs/train.log
+ruff check .                                      # статический анализ
+pytest -q                                         # тесты данных и модели
+```
+
+## Сервис оценки риска (работа 3)
+
+```bash
+# локально
+uvicorn service.api:app --port 8000
+API_URL=http://localhost:8000 streamlit run service/ui.py --server.port 8501
+
+# в контейнерах
+docker compose build
+docker compose up -d
+docker compose ps
+```
+
+* API: http://localhost:8000/docs, эндпоинты `/health` и `/predict`.
+* Интерфейс: http://localhost:8501.
+* Переменные окружения: `MODEL_PATH`, `RISK_THRESHOLD`, `LOG_LEVEL`, `API_URL`.
+* Модель в образе: `models/diabetes_exp2_v2.joblib` (ROC-AUC 0,85 на тесте).
+
+Пример запроса:
+
+```bash
+curl -s -X POST http://localhost:8000/predict -H "Content-Type: application/json" \
+  -d '{"Pregnancies":6,"Glucose":148,"BloodPressure":72,"SkinThickness":35,"Insulin":169,"BMI":33.6,"DiabetesPedigreeFunction":0.627,"Age":50}'
+```
